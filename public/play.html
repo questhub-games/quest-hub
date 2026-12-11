@@ -69,7 +69,9 @@
       town, townTag: tag, towntag: tag.toLowerCase(), school: safe(cls.school || cls.town, D.school), state: safe(cls.state, D.state) };
     html = html.replace(/\[\[QH:(\w+)\]\]/g, (m, k) => map[k] != null ? map[k] : m);
     html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + new URL(base, location.href).href + '">');
-    $('gameFrame').src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    // Write the filled-in game into a same-origin blank frame (works where blob: frames are blocked).
+    // The frame has no src yet, so it already holds a same-origin blank page we can write into.
+    const doc = $('gameFrame').contentDocument; doc.open(); doc.write(html); doc.close();
   }
 
   // ---------- helper

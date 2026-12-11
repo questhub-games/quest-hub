@@ -35,7 +35,7 @@ def sign_in(page, role, name, email):
     page.click(f'[data-role={role}][data-p=google]'); page.wait_for_url('**/' + role + '.html*')
 def game_frame(page):
     for _ in range(100):
-        fr = next((f for f in page.frames if f != page.main_frame and f.url.startswith(('blob:', B + 'games/'))), None)
+        fr = next((f for f in page.frames if f != page.main_frame and f.url.startswith(('blob:', 'about:', B + 'games/', B + 'play'))), None)
         if fr:
             try:
                 if fr.evaluate('typeof QHServer !== "undefined" && document.readyState === "complete"'): return fr

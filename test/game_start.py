@@ -26,7 +26,7 @@ try:
         sign_in(page, 'student', 'Ava Stone', 'ava@example.org')
         page.fill('#jCode', code); page.click('#jGo'); page.wait_for_selector('a.btn:has-text("Play")'); page.click('a.btn:has-text("Play")')
         page.wait_for_url('**/play.html*'); page.wait_for_timeout(4000)
-        fr = next(f for f in page.frames if f != page.main_frame)
+        page.wait_for_timeout(2000); fr = next(f for f in page.frames if f != page.main_frame); print('frame', fr.url[:60], fr.evaluate('document.body ? document.body.innerText.slice(0,80) : "(none)"'))
         ins = fr.locator('input[type=text]:visible, input:not([type]):visible')
         if ins.count() > 0: ins.nth(0).fill('Ava Stone')
         if ins.count() > 1: ins.nth(1).fill('Ember')
