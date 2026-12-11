@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample Quest</title>
+<style>
+body{margin:0;font:17px/1.55 Georgia,serif;background:linear-gradient(#1d2b3a,#3b2a1c);color:#f5ead6;min-height:100vh}
+.box{max-width:720px;margin:30px auto;background:rgba(20,14,8,.72);border:2px solid #b98a4a;border-radius:14px;padding:24px}
+h1,h2{color:#ffd58a;margin-top:0}
+button{font:inherit;background:#b9772e;color:#fff;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;margin:4px 4px 4px 0}
+button.opt{display:block;width:100%;text-align:left;background:#4a3826}
+button.opt.right{background:#2f7d4a} button.opt.wrong{background:#8f2b22}
+input{font:inherit;padding:8px;border-radius:8px;border:1px solid #b98a4a}
+.day{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #6b5333;padding:8px 0}
+.muted{color:#cbb894}
+</style>
+</head>
+<body>
+<div class="box" id="app">Loading…</div>
+<script src="../../js/questhub-sdk.js"></script>
+<script>
+const DAYS = [
+  { title: 'The Lantern Road', reading: 'Hello {first}! {teacher} sent you to the lantern road outside {town}. Travelers who plan ahead never run out of oil. A plan names the goal, the steps, and the time each step takes.',
+    qs: [['A good plan names the goal, the steps, and…', ['the time each step takes', 'the weather', 'your favorite color'], 0],
+         ['Travelers who plan ahead…', ['get lost more', 'never run out of oil', 'skip the road'], 1],
+         ['Who sent you to the lantern road?', ['{teacher}', 'a dragon', 'nobody'], 0]] },
+  { title: 'The Honest Merchant', reading: 'In the {town} market, an honest merchant tells the truth about her goods, even when a lie would sell more. Honesty builds trust, and trust brings customers back.',
+    qs: [['Honesty builds…', ['trust', 'walls', 'debt'], 0],
+         ['Why do customers come back to the honest merchant?', ['Her prices are always lowest', 'They trust her', 'She gives free gold'], 1],
+         ['The market in this story is in…', ['{town}', 'the sea', 'the moon'], 0]] },
+  { title: 'Boss Battle: The Fog Giant', boss: true, reading: 'The Fog Giant blocks the pass. Answer with what you learned to drive it back.',
+    qs: [['A plan includes the goal, the steps, and…', ['the time each step takes', 'nothing else', 'a map of the moon'], 0],
+         ['Trust comes from…', ['honesty', 'tricks', 'luck'], 0],
+         ['Planning ahead helps travelers…', ['run out of oil', 'not run out of oil', 'walk slower'], 1],
+         ['Customers return when they…', ['trust the seller', 'are tricked', 'are lost'], 0]] }
+];
+let hub, S, G;
+const app = document.getElementById('app');
+const f = t => QuestHub.fill(t);
+function persist(summary) { return QuestHub.save(S, G, summary || { day: nextDay() }); }
+function nextDay() { for (let i = 1; i <= DAYS.length; i++) if (!G[i] || G[i].raw < 70) return i; return DAYS.length; }
+
+function home() {
+  QuestHub.setContext({ activity: 'Day map' });
+  app.innerHTML = `<h1>Sample Quest</h1><p class="muted">${f('{teacher}')} · ${f('{school}')} · ${hub.className}${hub.preview ? ' · preview' : ''}</p>
+   <p>${f('Welcome, {first}! Days unlock in order at 70%.')}</p>` +
+   DAYS.map((d, i) => { const n = i + 1, g = G[n], open = hub.preview || n === 1 || (G[n - 1] && G[n - 1].raw >= 70);
+     return `<div class="day"><span>Day ${n}: ${d.title} ${g ? '— ' + g.raw + '%' : ''}</span>${open ? `<button data-d="${n}">${g ? 'Replay' : 'Start'}</button>` : '<span class="muted">🔒</span>'}</div>`; }).join('');
+  app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => play(+b.dataset.d));
+}
+async function play(n) {
+  const d = DAYS[n - 1];
+  if (d.boss && G[n] && G[n].attempts >= 1) {
+    if (G[n].attempts >= 2) { alertBox('You have used your retake. Your best score counts.'); return; }
+    app.innerHTML = `<h2>Retake</h2><p>Ask ${f('{teacher}')} for the retake code. Retakes are capped at 90%.</p><input id="code" aria-label="Retake code"> <button id="go">Unlock</button> <button id="bk">Back</button><p id="m"></p>`;
+    document.getElementById('bk').onclick = home;
+    document.getElementById('go').onclick = async () => {
+      if (await QuestHub.checkCode('retake', document.getElementById('code').value)) run(n, true);
+      else document.getElementById('m').textContent = 'That code is not right.';
+    };
+    return;
+  }
+  run(n, false);
+}
+function alertBox(t) { app.innerHTML = `<p>${t}</p><button id="bk">Back</button>`; document.getElementById('bk').onclick = home; }
+function run(n, retake) {
+  const d = DAYS[n - 1]; let qi = 0, right = 0;
+  QuestHub.setContext({ day: n, dayTitle: d.title, activity: 'Reading stone', screenText: f(d.reading), graded: false });
+  app.innerHTML = `<h2>Day ${n}: ${d.title}</h2><p id="reading">${f(d.reading)}</p><button id="go">I'm ready</button>`;
+  document.getElementById('go').onclick = ask;
+  function ask() {
+    if (qi >= d.qs.length) return finish();
+    const [q, opts, ans] = d.qs[qi];
+    QuestHub.setContext({ day: n, dayTitle: d.title, activity: (d.boss ? 'Boss question ' : 'Practice gate ') + (qi + 1), screenText: f(q) + ' Choices: ' + opts.map(f).join(' / '), graded: true });
+    app.innerHTML = `<h2>${d.boss ? '⚔️ ' : ''}Question ${qi + 1} of ${d.qs.length}</h2><p>${f(q)}</p>` + opts.map((o, i) => `<button class="opt" data-i="${i}">${f(o)}</button>`).join('') + `<p><button id="help">💬 I'm stuck</button></p>`;
+    document.getElementById('help').onclick = () => QuestHub.openHelper();
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.i === ans; if (ok) right++;
+      b.classList.add(ok ? 'right' : 'wrong'); app.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      setTimeout(() => { qi++; ask(); }, 500);
+    });
+  }
+  async function finish() {
+    let raw = Math.round(right / d.qs.length * 100); if (retake) raw = Math.min(raw, 90);
+    const prev = G[n] || {}, attempts = (prev.attempts || 0) + 1;
+    const best = Math.max(prev.raw || 0, raw);
+    G[n] = { raw: best, pct: d.boss ? best : (best >= 70 ? 100 : best), type: d.boss ? 'test' : 'day', attempts: d.boss ? attempts : 0 };
+    S.last = n; await persist({ day: nextDay() });
+    app.innerHTML = `<h2>${raw >= 70 ? '✅ Mission Complete' : 'Keep going'}</h2><p id="score">Score: ${raw}%</p><button id="bk">Back to the map</button>`;
+    document.getElementById('bk').onclick = home;
+  }
+}
+(async () => {
+  hub = await QuestHub.init();
+  S = hub.save || { started: Date.now() }; G = hub.grades || {};
+  home();
+})();
+</script>
+</body>
+</html>

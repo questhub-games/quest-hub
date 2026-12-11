@@ -1,0 +1,58 @@
+{
+  "games": [
+    {
+      "id": "sample-quest",
+      "title": "Sample Quest",
+      "course": "Platform demo",
+      "grades": "Any",
+      "days": 3,
+      "status": "ready",
+      "blurb": "A three-day demo that shows how saving, grades, teacher codes and the study helper work."
+    },
+    {
+      "id": "mission-intro-tech",
+      "title": "Mission Intro to Technology",
+      "course": "Intro to Technology / Digital Citizenship",
+      "grades": "6-8",
+      "days": 40,
+      "status": "beta",
+      "blurb": "Keyboarding, media balance, privacy, digital footprint, relationships and news literacy across four explorable worlds."
+    },
+    {
+      "id": "alpha-quest-arcade",
+      "title": "Alpha Quest Arcade",
+      "course": "Career Exploration",
+      "grades": "7-9",
+      "days": 40,
+      "status": "porting",
+      "blurb": "Six retro-style arcade games that take students from interest inventories to a career plan."
+    },
+    {
+      "id": "market-conquest",
+      "title": "Market Conquest",
+      "course": "Marketing, Sales & Entrepreneurship",
+      "grades": "9-12",
+      "days": 80,
+      "status": "porting",
+      "blurb": "Build a company and win markets from local to international with real marketing and sales decisions."
+    },
+    {
+      "id": "main-street-hired",
+      "title": "Main Street: Hired",
+      "course": "Employment Strategies",
+      "grades": "11-12",
+      "days": 85,
+      "status": "porting",
+      "blurb": "Résumé, job shadow, workplace skills, careers and pay, paperwork and the Interview Gauntlet."
+    },
+    {
+      "id": "ledger-quest",
+      "title": "Ledger Quest",
+      "course": "Fundamentals of Accounting",
+      "grades": "9-12",
+      "days": 0,
+      "status": "porting",
+      "blurb": "Learn the accounting cycle through a fantasy adventure with real Google Sheets practice."
+    }
+  ]
+}

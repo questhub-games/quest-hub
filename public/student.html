@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My games — Quest Hub</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="top"><span class="logo">⚔️ Quest Hub</span><span class="sp"></span><span id="who" class="small"></span><button id="btnOut" class="small">Sign out</button></div>
+<div class="wrap">
+  <div class="card">
+    <h2>Join a class</h2>
+    <div class="row"><div><label for="jCode">Class code from your teacher</label><input id="jCode" autocomplete="off" maxlength="12" placeholder="ABC234" style="text-transform:uppercase;letter-spacing:3px"></div>
+    <div style="flex:0"><button id="jGo">Join</button></div></div>
+    <p id="jErr" class="err"></p>
+  </div>
+  <h2>My games</h2>
+  <div id="list" class="grid"></div>
+</div>
+<script src="js/config.js"></script><script src="js/shared.js"></script><script src="js/backend.js"></script><script src="js/ui.js"></script>
+<script>
+(function(){
+  const { $, esc, toast } = UI;
+  async function render() {
+    const [cls, cat] = await Promise.all([QH.myClasses(), UI.catalog()]);
+    const cards = [];
+    cls.forEach(c => Object.keys(c.games || {}).filter(k => c.games[k].assigned).forEach(gid => {
+      const g = cat.find(x => x.id === gid) || { title: gid };
+      cards.push(`<div class="card"><h3>${esc(g.title)}</h3><div class="small muted">${esc(c.name)} · ${esc(c.teacherName)}</div>
+        <p class="small">${esc(g.blurb || '')}</p><a class="btn" href="play.html?class=${encodeURIComponent(c.id)}&game=${encodeURIComponent(gid)}${location.search.replace('?','&')}">Play</a></div>`);
+    }));
+    $('list').innerHTML = cards.join('') || `<div class="card muted">${cls.length ? 'Your teacher has not assigned a game yet.' : 'Join a class with the code from your teacher.'}</div>`;
+  }
+  $('jGo').onclick = async () => {
+    $('jErr').textContent = '';
+    try { const c = await QH.joinClass($('jCode').value); $('jCode').value = ''; toast('You joined ' + c.name); render(); }
+    catch (e) { $('jErr').textContent = e.message; }
+  };
+  $('jCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('jGo').click(); });
+  $('btnOut').onclick = () => QH.signOut();
+  (async () => { await QH.ready(); UI.guard(render); })();
+})();
+</script>
+</body>
+</html>

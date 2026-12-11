@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play — Quest Hub</title>
+<link rel="stylesheet" href="css/app.css">
+<style>body{overflow:hidden;background:#000}</style>
+</head>
+<body>
+<div class="playbar"><a href="#" id="home" style="color:#f6ead6">← My games</a><span id="gName"></span><span class="sp"></span>
+  <span id="saveState" class="small"></span><button id="helpBtn" class="hide">💬 Ask for help</button></div>
+<iframe id="gameFrame" title="Game" allow="autoplay; fullscreen"></iframe>
+<div id="msg" class="wrap hide" style="color:#fff"></div>
+
+<aside id="helper" class="hide" aria-label="Study helper">
+  <header><span>💬 Study helper</span><span class="sp"></span><button class="small ghost" id="hClose" aria-label="Close">✕</button></header>
+  <div class="msgs" id="hMsgs" aria-live="polite"></div>
+  <div class="fine" id="hFine">The helper gives hints, not answers. Your teacher can see what you ask.</div>
+  <form id="hForm"><input id="hIn" maxlength="500" placeholder="What are you stuck on?" autocomplete="off"><button>Ask</button></form>
+</aside>
+
+<script src="js/config.js"></script><script src="js/shared.js"></script><script src="js/backend.js"></script><script src="js/ui.js"></script>
+<script>
+(function(){
+  const { $, esc, toast } = UI, S = QHShared;
+  const q = new URLSearchParams(location.search), cid = q.get('class'), gid = q.get('game');
+  const back = () => location.href = ($('home').dataset.to || 'student.html') + (q.get('mode') ? '?mode=' + q.get('mode') : '');
+  $('home').onclick = e => { e.preventDefault(); back(); };
+  let cls, user, ctx = {}, history = [], isTeacher = false;
+
+  function fail(t) { $('gameFrame').classList.add('hide'); $('msg').classList.remove('hide'); $('msg').innerHTML = '<div class="card" style="color:var(--ink)">' + esc(t) + '</div>'; }
+
+  async function handle(method, args) {
+    switch (method) {
+      case 'init': {
+        const p = await QH.loadProgress(cid, gid) || {};
+        const name = user.name || user.email;
+        return { player: { name, email: user.email, firstName: String(name).split(/\s+/)[0] }, teacherName: cls.teacherName, teacherTitle: cls.teacherTitle, teacherLastName: cls.teacherLastName,
+          town: cls.town, school: cls.school, className: cls.name, helper: helperOn(), preview: isTeacher, save: p.save || null, grades: p.grades || {}, extra: p.extra || {} };
+      }
+      case 'save': {
+        $('saveState').textContent = 'Saving…';
+        await QH.saveProgress(cid, gid, { save: args[0], grades: args[1], summary: args[2] });
+        $('saveState').textContent = 'Saved ✓'; return true;
+      }
+      case 'checkCode': return isTeacher ? true : QH.checkCode(cid, gid, args[0], args[1]);
+      case 'store': await QH.saveProgress(cid, gid, { extra: { [args[0]]: args[1] } }); return true;
+      case 'call': return QH.gameCall(cid, gid, args[0], args[1] || []);
+      case 'setContext': ctx = args[0] || {}; return null;
+      case 'openHelper': if (args[0]) ctx = args[0]; openHelper(); return null;
+      default: throw new Error('Unknown request: ' + method);
+    }
+  }
+  window.addEventListener('message', async e => {
+    if (e.source !== $('gameFrame').contentWindow) return;
+    const m = e.data; if (!m || m.qh !== 1) return;
+    try { const result = await handle(m.method, m.args || []); if (m.id) e.source.postMessage({ qh: 1, id: m.id, result }, '*'); }
+    catch (err) { $('saveState').textContent = ''; if (m.id) e.source.postMessage({ qh: 1, id: m.id, error: err.message || String(err) }, '*'); }
+  });
+
+  // ---------- helper
+  const helperOn = () => ((cls.games || {})[gid] || {}).helper !== false;
+  function addMsg(role, text) { const d = document.createElement('div'); d.className = 'm ' + role; d.textContent = text; $('hMsgs').appendChild(d); $('hMsgs').scrollTop = 1e9; }
+  function openHelper() {
+    $('helper').classList.remove('hide');
+    if (!$('hMsgs').children.length) addMsg('assistant', 'Hi! Tell me what you are stuck on' + (ctx.activity ? ' in "' + ctx.activity + '"' : '') + ', and I will give you a hint.');
+    $('hIn').focus();
+  }
+  $('helpBtn').onclick = openHelper; $('hClose').onclick = () => $('helper').classList.add('hide');
+  $('hForm').onsubmit = async e => {
+    e.preventDefault(); const text = $('hIn').value.trim(); if (!text) return;
+    $('hIn').value = ''; addMsg('user', text); const btn = $('hForm').querySelector('button'); btn.disabled = true;
+    try {
+      const g = (await UI.catalog()).find(x => x.id === gid) || {};
+      const r = await QH.askHelper(cid, gid, Object.assign({ gameTitle: g.title, course: g.course, grades: g.grades }, ctx), text, history);
+      addMsg('assistant', r.reply); history.push({ role: 'user', content: text }, { role: 'assistant', content: r.reply });
+    } catch (err) { addMsg('assistant', 'Sorry, the helper could not answer right now. Try again in a minute, or ask ' + cls.teacherName + '.'); }
+    btn.disabled = false;
+  };
+
+  (async () => {
+    await QH.ready();
+    UI.guard(async u => {
+      user = u;
+      try {
+        cls = await QH.getClassPublic(cid);
+        isTeacher = (await QH.listClasses().catch(() => [])).some(c => c.id === cid);
+        if (isTeacher) $('home').dataset.to = 'teacher.html';
+        const g = (await UI.catalog()).find(x => x.id === gid);
+        if (!g) return fail('That game was not found.');
+        if (!isTeacher && !((cls.games || {})[gid] || {}).assigned) return fail('Your teacher has not assigned this game to your class.');
+        $('gName').textContent = g.title + ' · ' + cls.name + (isTeacher ? ' · teacher preview' : '');
+        if (helperOn()) $('helpBtn').classList.remove('hide');
+        $('gameFrame').src = 'games/' + gid + '/index.html';
+      } catch (e) { fail(e.message); }
+    });
+  })();
+})();
+</script>
+</body>
+</html>

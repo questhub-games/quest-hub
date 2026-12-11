@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest Hub — classroom adventure games</title>
+<meta name="claude:search" content="Demo of a teacher hub for classroom adventure games. Teachers sign in, set the teacher name and town the games use, create classes with join codes, assign games and see progress and study-helper questions. Students join with a code and play a short three-day sample game.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="top"><span class="logo">⚔️ Quest Hub</span><span class="sp"></span><span id="who" class="small"></span></div>
+<div class="wrap">
+  <div class="hero">
+    <h1>Classroom adventure games, ready to teach</h1>
+    <p class="muted">Full-course games with daily lessons, practice, boss-battle tests and a study helper. Teachers create classes and assign games; students join with a class code.</p>
+  </div>
+  <div id="mockBox" class="card note hide" style="max-width:760px;margin:0 auto 18px">
+    <strong>Demo mode.</strong> No real sign-in yet. Type any name and email to try it.
+    <div class="row"><div><label for="mName">Name</label><input id="mName" value="Test Teacher"></div>
+    <div><label for="mEmail">Email</label><input id="mEmail" value="teacher@example.org"></div></div>
+  </div>
+  <div class="choose">
+    <div class="card signin">
+      <h2>🧭 I'm a teacher</h2>
+      <p class="muted small">Create classes, assign games, see progress and set test codes.</p>
+      <button data-role="teacher" data-p="google">Sign in with Google</button>
+      <button data-role="teacher" data-p="microsoft" class="ghost">Sign in with Microsoft</button>
+    </div>
+    <div class="card signin">
+      <h2>🎒 I'm a student</h2>
+      <p class="muted small">Sign in with your school account, then enter the class code from your teacher.</p>
+      <button data-role="student" data-p="google">Sign in with Google</button>
+      <button data-role="student" data-p="microsoft" class="ghost">Sign in with Microsoft</button>
+    </div>
+  </div>
+  <p id="err" class="err" style="text-align:center"></p>
+  <p class="muted small" style="text-align:center">Student information is used only to run the games and show progress to the student's teacher. <a href="privacy.html">Privacy</a></p>
+</div>
+<script src="js/config.js"></script><script src="js/shared.js"></script><script src="js/backend.js"></script>
+<script>
+(async function(){
+  await QH.ready();
+  if (QH.mode === 'mock') document.getElementById('mockBox').classList.remove('hide');
+  document.querySelectorAll('[data-role]').forEach(b => b.onclick = async () => {
+    try {
+      const id = QH.mode === 'mock' ? { name: mName.value.trim(), email: mEmail.value.trim() } : null;
+      if (id && (!id.name || !/@/.test(id.email))) throw new Error('Enter a name and email.');
+      await QH.signIn(b.dataset.p, id);
+      location.href = (b.dataset.role === 'teacher' ? 'teacher.html' : 'student.html') + location.search;
+    } catch (e) { err.textContent = e.message || String(e); }
+  });
+})();
+</script>
+</body>
+</html>

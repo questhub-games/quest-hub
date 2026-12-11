@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Hub — Quest Hub</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="top"><span class="logo">⚔️ Quest Hub · Teacher Hub</span><span class="sp"></span><span id="who" class="small"></span><button id="btnProfile" class="small">My settings</button><button id="btnOut" class="small">Sign out</button></div>
+<div class="wrap">
+
+  <!-- First-time setup / settings -->
+  <section id="vProfile" class="card hide">
+    <h2>Your teacher settings</h2>
+    <p class="muted small">The games use these names in stories, examples and messages. You can change them for any single class later.</p>
+    <div class="row">
+      <div style="max-width:140px"><label for="pTitle">Title</label>
+        <select id="pTitle"><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Mx.</option><option>Dr.</option><option value="">(none)</option></select></div>
+      <div><label for="pLast">Name students call you</label><input id="pLast" placeholder="Kilker"></div>
+    </div>
+    <div class="row">
+      <div><label for="pTown">Town or area name used in the games</label><input id="pTown" placeholder="Cal-Wheat"></div>
+      <div><label for="pSchool">School name</label><input id="pSchool" placeholder="Cal-Wheat"></div>
+    </div>
+    <p class="small muted">Preview: students will see “<strong id="pPrev"></strong> from <strong id="pPrevTown"></strong>”.</p>
+    <button id="pSave">Save settings</button> <button id="pCancel" class="ghost">Cancel</button>
+    <p id="pErr" class="err"></p>
+  </section>
+
+  <!-- Class list -->
+  <section id="vClasses" class="hide">
+    <div class="card">
+      <h2>Your classes</h2>
+      <div class="row">
+        <div><label for="nName">New class name</label><input id="nName" placeholder="Intro to Technology"></div>
+        <div style="max-width:200px"><label for="nPeriod">Period / section</label><input id="nPeriod" placeholder="4th period"></div>
+        <div style="flex:0"><button id="nCreate">Create class</button></div>
+      </div>
+      <p id="nErr" class="err"></p>
+    </div>
+    <div id="classList" class="grid"></div>
+  </section>
+
+  <!-- One class -->
+  <section id="vClass" class="hide">
+    <p><a href="#" id="back">← All classes</a></p>
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <div><h2 id="cTitle"></h2><div class="muted small" id="cSub"></div></div>
+        <div style="flex:0;text-align:right;min-width:260px">
+          <div class="small muted">Class code for students</div>
+          <span class="code" id="cCode"></span>
+          <div><button class="small ghost" id="cNewCode">Make a new code</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-tab="games" class="on">Games</button>
+      <button data-tab="progress">Progress</button>
+      <button data-tab="students">Students</button>
+      <button data-tab="helper">Helper log</button>
+      <button data-tab="settings">Class settings</button>
+    </div>
+    <div id="tGames" class="tab"></div>
+    <div id="tProgress" class="tab hide"></div>
+    <div id="tStudents" class="tab hide"></div>
+    <div id="tHelper" class="tab hide"></div>
+    <div id="tSettings" class="tab hide card">
+      <h3>Names used in this class</h3>
+      <p class="muted small">Leave these as they are to use your teacher settings.</p>
+      <div class="row">
+        <div style="max-width:140px"><label for="sTitle">Title</label>
+          <select id="sTitle"><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Mx.</option><option>Dr.</option><option value="">(none)</option></select></div>
+        <div><label for="sLast">Teacher name</label><input id="sLast"></div>
+        <div><label for="sTown">Town / area</label><input id="sTown"></div>
+        <div><label for="sSchool">School</label><input id="sSchool"></div>
+      </div>
+      <div class="row"><div><label for="sName">Class name</label><input id="sName"></div><div><label for="sPeriod">Period</label><input id="sPeriod"></div></div>
+      <p><button id="sSave">Save class settings</button> <button id="sArchive" class="ghost">Archive this class</button></p>
+      <p id="sErr" class="err"></p>
+    </div>
+  </section>
+</div>
+<script src="js/config.js"></script><script src="js/shared.js"></script><script src="js/backend.js"></script><script src="js/ui.js"></script>
+<script src="js/teacher.js"></script>
+</body>
+</html>

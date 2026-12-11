@@ -1,0 +1,13 @@
+# Never commit private test banks, answer keys or keys
+private/
+*.bank.json
+*PRIVATE*
+*answer*key*
+.env
+.env.*
+functions/.env*
+functions/node_modules/
+node_modules/
+__pycache__/
+.firebase/
+*.log

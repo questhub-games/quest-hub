@@ -1,0 +1,60 @@
+rules_version = '2';
+// Quest Hub security rules.
+//  - A teacher can read and change only their own classes.
+//  - A student can read only classes they joined, and only their own progress.
+//  - Joining, join codes, code checks and the study helper go through Cloud Functions.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(cid) { return signedIn() && get(/databases/$(db)/documents/classes/$(cid)).data.ownerUid == request.auth.uid; }
+    function isStudent(cid) { return signedIn() && exists(/databases/$(db)/documents/classes/$(cid)/students/$(request.auth.uid)); }
+
+    match /teachers/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false; // written by functions
+    }
+    match /gameBanks/{gid} {
+      allow read, write: if false; // private test banks: server only
+    }
+    match /joinCodes/{code} {
+      allow read, write: if false; // functions only
+    }
+    match /classes/{cid} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if false; // createClass function (makes the join code)
+      allow update: if isOwner(cid)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.joinCode == resource.data.joinCode;
+      allow delete: if false; // archive instead
+
+      match /private/{doc} {
+        allow read, write: if isOwner(cid);
+      }
+      match /students/{uid} {
+        allow read: if isOwner(cid) || (signedIn() && request.auth.uid == uid);
+        allow write: if false; // join/remove via functions
+      }
+      match /progress/{pid} {
+        allow read: if isOwner(cid) || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create, update: if signedIn()
+          && (isStudent(cid) || isOwner(cid))
+          && request.resource.data.uid == request.auth.uid
+          && pid.matches(request.auth.uid + '_.*');
+        allow delete: if isOwner(cid);
+      }
+      match /helpLogs/{id} {
+        allow read: if isOwner(cid);
+        allow write: if false;
+      }
+      match /boss/{id} {
+        allow read, write: if false; // boss attempts: server only
+      }
+      match /rate/{uid} {
+        allow read, write: if false;
+      }
+    }
+  }
+}
