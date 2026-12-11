@@ -9,6 +9,7 @@
     $('pLast').value = p.teacherLastName || D.teacherLastName;
     $('pTown').value = p.town || D.town;
     $('pSchool').value = p.school || D.school;
+    $('pState').value = p.state || D.state;
     prev();
   }
   function prev() {
@@ -20,7 +21,7 @@
     try {
       if (!$('pLast').value.trim()) throw new Error('Enter the name students call you.');
       if (!$('pTown').value.trim()) throw new Error('Enter a town or area name.');
-      teacher = await QH.saveTeacher({ teacherTitle: $('pTitle').value, teacherLastName: $('pLast').value.trim(), town: $('pTown').value.trim(), school: $('pSchool').value.trim() });
+      teacher = await QH.saveTeacher({ teacherTitle: $('pTitle').value, teacherLastName: $('pLast').value.trim(), town: $('pTown').value.trim(), school: $('pSchool').value.trim(), state: $('pState').value.trim() || D.state });
       toast('Settings saved'); await loadClasses();
     } catch (e) { $('pErr').textContent = e.message; }
   };
@@ -147,13 +148,13 @@
 
   function rSettings() {
     $('sTitle').value = cur.teacherTitle != null ? cur.teacherTitle : D.teacherTitle;
-    $('sLast').value = cur.teacherLastName || ''; $('sTown').value = cur.town || ''; $('sSchool').value = cur.school || '';
+    $('sLast').value = cur.teacherLastName || ''; $('sTown').value = cur.town || ''; $('sSchool').value = cur.school || ''; $('sState').value = cur.state || D.state;
     $('sName').value = cur.name; $('sPeriod').value = cur.period || '';
   }
   $('sSave').onclick = async () => {
     try {
       if (!$('sName').value.trim() || !$('sLast').value.trim() || !$('sTown').value.trim()) throw new Error('Class name, teacher name and town are required.');
-      cur = Object.assign(cur, await QH.updateClass(cur.id, { name: $('sName').value.trim(), period: $('sPeriod').value.trim(), teacherTitle: $('sTitle').value, teacherLastName: $('sLast').value.trim(), town: $('sTown').value.trim(), school: $('sSchool').value.trim() }));
+      cur = Object.assign(cur, await QH.updateClass(cur.id, { name: $('sName').value.trim(), period: $('sPeriod').value.trim(), teacherTitle: $('sTitle').value, teacherLastName: $('sLast').value.trim(), town: $('sTown').value.trim(), school: $('sSchool').value.trim(), state: $('sState').value.trim() || D.state }));
       toast('Class settings saved'); openClass(cur.id);
     } catch (e) { $('sErr').textContent = e.message; }
   };

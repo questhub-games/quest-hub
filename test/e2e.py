@@ -41,7 +41,7 @@ try:
         card = page.locator('[data-game=sample-quest]')
         card.locator('.gAssign').check(); card.locator('.gRetake').fill('ember42'); card.locator('.gSave').click()
         page.wait_for_timeout(300)
-        ok(page.locator('[data-game=alpha-quest-arcade] .pill').text_content() == 'Coming soon', 'unported games show Coming soon')
+        ok(page.locator('[data-game=alpha-quest-arcade] .pill').text_content() == 'Beta', 'ported games show a Beta label')
         page.click('#btnOut'); page.wait_for_url('**/index.html*')
 
         # ---- student joins and plays

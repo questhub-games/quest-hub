@@ -10,7 +10,8 @@ window.QH_CONFIG = {
     teacherTitle: 'Mr.',
     teacherLastName: 'Kilker',
     town: 'Cal-Wheat',
-    school: 'Cal-Wheat'
+    school: 'Cal-Wheat',
+    state: 'Iowa'
   },
   // Filled in after the Firebase project is created.
   // Firebase web settings are public by design; access is controlled by firestore.rules and the functions.

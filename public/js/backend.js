@@ -18,7 +18,7 @@
     const need = () => { if (!user) throw new Error('Please sign in first.'); return user; };
     const owner = cid => { const c = db.classes[cid]; if (!c || c.ownerUid !== need().uid) throw new Error('Not your class.'); return c; };
     const enrolled = cid => { const u = need(); if (!(db.students[cid] || {})[u.uid]) throw new Error('You are not in this class.'); return u; };
-    const pub = (cid) => { const c = db.classes[cid]; return { id: cid, name: c.name, period: c.period, teacherName: S.teacherDisplay(c), teacherTitle: c.teacherTitle || '', teacherLastName: c.teacherLastName || '', town: c.town, school: c.school, games: c.games || {} }; };
+    const pub = (cid) => { const c = db.classes[cid]; return { id: cid, name: c.name, period: c.period, teacherName: S.teacherDisplay(c), teacherTitle: c.teacherTitle || '', teacherLastName: c.teacherLastName || '', town: c.town, school: c.school, state: c.state || C.DEFAULTS.state, games: c.games || {} }; };
 
     const api = {
       mode: 'mock',
@@ -53,7 +53,7 @@
         const cid = 'c' + now().toString(36) + Math.floor(Math.random() * 1e4);
         db.classes[cid] = {
           ownerUid: u.uid, name: data.name, period: data.period || '', joinCode: code, createdAt: now(),
-          teacherTitle: t.teacherTitle, teacherLastName: t.teacherLastName, town: t.town, school: t.school,
+          teacherTitle: t.teacherTitle, teacherLastName: t.teacherLastName, town: t.town, school: t.school, state: t.state || C.DEFAULTS.state,
           games: {}, archived: false
         };
         db.joinCodes[code] = cid; persist();
@@ -121,9 +121,17 @@
       async gameCall(cid, gid, name, args) {
         const u = need(); const c = db.classes[cid]; const owner = c && c.ownerUid === u.uid; if (!owner) enrolled(cid);
         let bank = null; try { bank = JSON.parse(localStorage.getItem('qh_bank_' + gid)); } catch (e) {}
-        if (!bank) throw new Error('This game\'s tests run on the real server (not in the demo).');
+        if (!bank && name !== 'setOption' && name !== 'classBoard') throw new Error('This game\'s tests run on the real server (not in the demo).');
         const key = cid + '/' + u.uid + '_' + gid + '_' + args[0]; db.boss = db.boss || {};
         const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        if (name === 'classBoard') {
+          return { rows: Object.values(db.progress[cid] || {}).filter(p => p.gameId === gid && p.summary && p.summary.company).map(p => { const m = p.summary;
+            return { company: m.company, market: m.market || 1, won: m.won || 0, share: m.share || 0, cash: m.cash || 0, acc: m.acc == null ? null : m.acc, week: m.week || 0, me: p.uid === u.uid }; }) };
+        }
+        if (name === 'setOption') {
+          if (!owner) throw new Error('Only the teacher can change this.');
+          const g = c.games[gid] = c.games[gid] || {}; g.options = Object.assign({}, g.options || {}, { [args[0]]: args[1] }); persist(); return { ok: true };
+        }
         if (name === 'checkBriefing') { const want = (bank.briefCodes || {})[args[0]]; return { ok: !!want && S.normCode(want) === S.normCode(args[1]) }; }
         if (name === 'startBoss') {
           const [day, code] = args; const pools = (bank.bank || {})[day], meta = (bank.meta || {})[day] || {};

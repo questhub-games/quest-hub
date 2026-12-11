@@ -2,7 +2,7 @@
 
 Full-course classroom adventure games, plus the hub teachers use to run them.
 
-- **Teachers** sign in with Google or Microsoft, set the teacher name and town the games use (default **Mr. Kilker** and **Cal-Wheat**), create classes with join codes, assign games, set retake codes, see every student's daily scores, and read what students ask the study helper.
+- **Teachers** sign in with Google or Microsoft, set the teacher name, town, school and state the games use (default **Mr. Kilker**, **Cal-Wheat**, **Iowa**), create classes with join codes, assign games, set retake codes, see every student's daily scores, and read what students ask the study helper.
 - **Students** sign in, enter the class code, and play the games assigned to their class. Progress saves to their account.
 - **Study helper:** a built-in "Ask for help" panel powered by Grok (xAI). It gives hints, not answers, and teachers can turn it off per class.
 
@@ -12,10 +12,10 @@ Full-course classroom adventure games, plus the hub teachers use to run them.
 |---|---|---|
 | Sample Quest | Platform demo | Ready |
 | Mission Intro to Technology | Intro to Technology / Digital Citizenship (grades 6–8, 40 days) | Beta |
-| Alpha Quest Arcade | Career Exploration | Porting |
-| Market Conquest | Marketing, Sales & Entrepreneurship | Porting |
-| Main Street: Hired | Employment Strategies | Porting |
-| Ledger Quest | Fundamentals of Accounting | Porting |
+| Alpha Quest Arcade | Career Exploration (40 days) | Beta |
+| Market Conquest | Marketing, Sales & Entrepreneurship (80 days) | Beta |
+| Main Street: Hired | Employment Strategies (85 days) | Beta |
+| Ledger Quest | Fundamentals of Accounting (48 days) | Beta |
 
 ## Try it
 

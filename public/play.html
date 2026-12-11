@@ -36,7 +36,7 @@
         const p = await QH.loadProgress(cid, gid) || {};
         const name = user.name || user.email;
         return { player: { name, email: user.email, firstName: String(name).split(/\s+/)[0] }, teacherName: cls.teacherName, teacherTitle: cls.teacherTitle, teacherLastName: cls.teacherLastName,
-          town: cls.town, school: cls.school, className: cls.name, helper: helperOn(), preview: isTeacher, save: p.save || null, grades: p.grades || {}, extra: p.extra || {} };
+          town: cls.town, school: cls.school, state: cls.state, className: cls.name, options: ((cls.games || {})[gid] || {}).options || {}, helper: helperOn(), preview: isTeacher, save: p.save || null, grades: p.grades || {}, extra: p.extra || {} };
       }
       case 'save': {
         $('saveState').textContent = 'Saving…';
@@ -57,6 +57,20 @@
     try { const result = await handle(m.method, m.args || []); if (m.id) e.source.postMessage({ qh: 1, id: m.id, result }, '*'); }
     catch (err) { $('saveState').textContent = ''; if (m.id) e.source.postMessage({ qh: 1, id: m.id, error: err.message || String(err) }, '*'); }
   });
+
+  // ---------- game loader: fills [[QH:town]]-style tokens with this class's names before the game runs
+  function safe(v, fallback) { return String(v == null || v === '' ? fallback : v).replace(/[<>"\\`$\{\}]/g, '').replace(/'/g, '\u2019').slice(0, 60); }
+  async function loadGame(g) {
+    const base = 'games/' + gid + '/';
+    let html = await (await fetch(base + 'index.html')).text();
+    if (html.indexOf('[[QH:') < 0) { $('gameFrame').src = base + 'index.html'; return; }
+    const D = QH_CONFIG.DEFAULTS, town = safe(cls.town, D.town), tag = town.replace(/[^A-Za-z0-9]/g, '') || 'Town';
+    const map = { teacher: safe(cls.teacherName, D.teacherTitle + ' ' + D.teacherLastName), teacherLast: safe(cls.teacherLastName, D.teacherLastName),
+      town, townTag: tag, towntag: tag.toLowerCase(), school: safe(cls.school || cls.town, D.school), state: safe(cls.state, D.state) };
+    html = html.replace(/\[\[QH:(\w+)\]\]/g, (m, k) => map[k] != null ? map[k] : m);
+    html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + new URL(base, location.href).href + '">');
+    $('gameFrame').src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  }
 
   // ---------- helper
   const helperOn = () => ((cls.games || {})[gid] || {}).helper !== false;
@@ -91,7 +105,7 @@
         if (!isTeacher && !((cls.games || {})[gid] || {}).assigned) return fail('Your teacher has not assigned this game to your class.');
         $('gName').textContent = g.title + ' · ' + cls.name + (isTeacher ? ' · teacher preview' : '');
         if (helperOn()) $('helpBtn').classList.remove('hide');
-        $('gameFrame').src = 'games/' + gid + '/index.html';
+        await loadGame(g);
       } catch (e) { fail(e.message); }
     });
   })();

@@ -6,7 +6,7 @@ class UserError extends Error { constructor(code, msg) { super(msg); this.code =
 function display(c) { return S.teacherDisplay(c); }
 function pub(id, c) {
   return { id, name: c.name, period: c.period || '', teacherName: display(c), teacherTitle: c.teacherTitle || '', teacherLastName: c.teacherLastName || '',
-    town: c.town || '', school: c.school || '', games: c.games || {} };
+    town: c.town || '', school: c.school || '', state: c.state || 'Iowa', games: c.games || {} };
 }
 function needAuth(auth) { if (!auth || !auth.uid) throw new UserError('unauthenticated', 'Please sign in first.'); return auth; }
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max || 200); }
@@ -86,6 +86,24 @@ function makeCore(db, opts) {
         grades: { [day]: { raw: final, pct: final, type: 'test', attempts: attempts.length } }, updatedAt: now() }, { merge: true });
       return { raw, score, final, correct, attempts: attempts.length };
     },
+    // Teacher-only per-class game options (e.g. which week is open). Students read them from init().options.
+    async setOption(auth, cid, gid, args) {
+      const { owner, c } = await member(auth, cid);
+      if (!owner) throw new UserError('permission-denied', 'Only the teacher can change this.');
+      const key = str(args[0], 40); if (!/^[A-Za-z0-9_]+$/.test(key)) throw new UserError('invalid-argument', 'Bad option.');
+      const v = args[1]; if (!(v === null || ['string', 'number', 'boolean'].includes(typeof v))) throw new UserError('invalid-argument', 'Bad value.');
+      const games = Object.assign({}, c.games || {}); games[gid] = Object.assign({}, games[gid] || {}); games[gid].options = Object.assign({}, games[gid].options || {}, { [key]: v });
+      await db.doc('classes/' + cid).update({ games }); return { ok: true };
+    },
+    // Class leaderboard rows from each student's saved summary (company names only, no emails).
+    async classBoard(auth, cid, gid) {
+      await member(auth, cid);
+      const snap = await db.collection(`classes/${cid}/progress`).where('gameId', '==', gid).get();
+      const rows = [];
+      snap.forEach(d => { const p = d.data(), m = p.summary || {}; if (!m.company) return;
+        rows.push({ company: str(m.company, 40), market: m.market || 1, won: m.won || 0, share: m.share || 0, cash: m.cash || 0, acc: m.acc == null ? null : m.acc, week: m.week || 0, me: p.uid === auth.uid }); });
+      return { rows };
+    },
     async checkBriefing(auth, cid, gid, args) {
       const [day, code] = args; await member(auth, cid);
       const want = ((await bankOf(gid)).briefCodes || {})[day];
@@ -106,7 +124,7 @@ function makeCore(db, opts) {
       const code = await freshCode();
       const ref = db.collection('classes').doc();
       const c = { ownerUid: auth.uid, ownerEmail: auth.email || '', name, period: str(data.period, 40), joinCode: code, createdAt: now(),
-        teacherTitle: t.teacherTitle != null ? t.teacherTitle : 'Mr.', teacherLastName: t.teacherLastName || 'Kilker', town: t.town || 'Cal-Wheat', school: t.school || '',
+        teacherTitle: t.teacherTitle != null ? t.teacherTitle : 'Mr.', teacherLastName: t.teacherLastName || 'Kilker', town: t.town || 'Cal-Wheat', school: t.school || '', state: t.state || 'Iowa',
         games: {}, archived: false };
       await ref.set(c);
       await db.doc('joinCodes/' + code).set({ classId: ref.id });

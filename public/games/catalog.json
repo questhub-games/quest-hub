@@ -24,7 +24,7 @@
       "course": "Career Exploration",
       "grades": "7-9",
       "days": 40,
-      "status": "porting",
+      "status": "beta",
       "blurb": "Six retro-style arcade games that take students from interest inventories to a career plan."
     },
     {
@@ -33,7 +33,7 @@
       "course": "Marketing, Sales & Entrepreneurship",
       "grades": "9-12",
       "days": 80,
-      "status": "porting",
+      "status": "beta",
       "blurb": "Build a company and win markets from local to international with real marketing and sales decisions."
     },
     {
@@ -42,7 +42,7 @@
       "course": "Employment Strategies",
       "grades": "11-12",
       "days": 85,
-      "status": "porting",
+      "status": "beta",
       "blurb": "Résumé, job shadow, workplace skills, careers and pay, paperwork and the Interview Gauntlet."
     },
     {
@@ -50,8 +50,8 @@
       "title": "Ledger Quest",
       "course": "Fundamentals of Accounting",
       "grades": "9-12",
-      "days": 0,
-      "status": "porting",
+      "days": 48,
+      "status": "beta",
       "blurb": "Learn the accounting cycle through a fantasy adventure with real Google Sheets practice."
     }
   ]

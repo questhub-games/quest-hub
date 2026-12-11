@@ -56,7 +56,18 @@ QuestHub.fill('Ask {teacher} about {town}');
 
 Outside the hub (opening the HTML file directly) the SDK runs offline with the default names, so games can be previewed anywhere.
 
-## Porting an older Apps Script game
+## Names in games: tokens
+
+Write `[[QH:teacher]]`, `[[QH:teacherLast]]`, `[[QH:town]]`, `[[QH:townTag]]`, `[[QH:towntag]]`, `[[QH:school]]` or `[[QH:state]]` anywhere in a game file. `play.html` fills them with the class's settings before the game runs (values are cleaned so they are safe inside JS strings). (Mission Intro uses its older `{town}` tokens, filled by its bridge.)
+
+## Porting an older Apps Script game (current method)
+
+1. Write `tools/wording/<game>.py`: ordered `(old, new)` rules (plus optional `REGEX`) and a `BANNED` list. Run `python3 tools/apply_wording.py` to see unused rules, banned words left and every remaining "Iowa".
+2. Write `tools/servers/<gameId>.js`: a `window.QHServer` object with the same function names the game calls on `google.script.run`. `js/gas-shim.js` provides `google.script.run` inside Quest Hub and routes each call there, so the game code itself is unchanged.
+3. `python3 tools/port.py <gameId> <source.html> tools/wording/<game>.py` builds `public/games/<gameId>/index.html`.
+4. Test: `python3 test/game_smoke.py <gameId>` and `python3 test/game_start.py <gameId>`.
+
+## Porting the first game (Mission Intro, older method)
 
 The original games call `google.script.run`. Each port script in `tools/` (see `port-mission-intro.js`):
 1. Replaces local names (Wheatland, Calamus, Iowa towns, Kilker) with `{town}`/`{teacher}` tokens or neutral wording, and fails if any remain.
